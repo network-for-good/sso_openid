@@ -32,8 +32,9 @@ follows `specs/001-release-security-fix/contracts/release-changelog-entry.md`.
 
 ### Changed
 - A GET to the auth path (`/admin/auth/sso-openid`) no longer redirects straight to Auth0. It now
-  renders a standalone, self-submitting page (`SessionsController#new`) that POSTs to the same path
-  with an authenticity token; the strategy then redirects to Auth0 as before. Every existing GET
+  renders a standalone page (`SessionsController#new`) with a "Continue to sign in" button that POSTs
+  to the same path with an authenticity token (it does not auto-submit, so a cross-site page cannot
+  start the request phase without a click, NFG-4930); the strategy then redirects to Auth0 as before. Every existing GET
   entry point in host apps (`/login`, `/sidekiq_web` redirects, emailed login URLs, cross-app links,
   `authenticate_admin!`) keeps working without changes. Query params such as `login_hint`,
   `activated` and `pwdReset` are carried over.
@@ -42,7 +43,7 @@ follows `specs/001-release-security-fix/contracts/release-changelog-entry.md`.
 
 ### Host app requirements
 - `protect_from_forgery` must be active on `ApplicationController` (the Rails default); the token on
-  the self-submitting form is a regular Rails per-form CSRF token.
+  the form on that page is a regular Rails per-form CSRF token.
 - omniauth 2.3 logs a warning on each request phase when it builds URLs from the request host.
   Silence it in the host app with `OmniAuth.config.allowed_hosts = [...]` or
   `OmniAuth.config.full_host`.
