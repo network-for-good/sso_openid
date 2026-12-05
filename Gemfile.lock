@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    sso_openid (7.5.0.beta.1)
+    sso_openid (7.5.0.uat.1)
       actionpack (~> 7.2)
       actionview (~> 7.2)
       activesupport (~> 7.2)

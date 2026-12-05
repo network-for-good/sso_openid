@@ -3,7 +3,7 @@
 All notable changes to sso_openid are documented here, one entry per release. Entry format
 follows `specs/001-release-security-fix/contracts/release-changelog-entry.md`.
 
-## [v7.5.0.beta.1] - 2026-12-05
+## [v7.5.0.uat.1] - 2026-12-05
 
 ### Security
 - NFG-5578: stop depending on the whole `rails` gem. The gemspec now requires only `railties`,
