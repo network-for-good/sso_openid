@@ -3,6 +3,24 @@
 All notable changes to sso_openid are documented here, one entry per release. Entry format
 follows `specs/001-release-security-fix/contracts/release-changelog-entry.md`.
 
+## [v7.5.0.beta.1] - 2026-12-05
+
+### Security
+- NFG-5578: stop depending on the whole `rails` gem. The gemspec now requires only `railties`,
+  `actionpack`, `actionview` and `activesupport` (`~> 7.2`), so `activestorage` (7 CVEs) and
+  `actionmailer`/`actioncable`/`activejob` are no longer pulled in by this gem. Host apps that use
+  `rails` keep their own copies.
+- NFG-5578: raise the `nokogiri` floor to `>= 1.19.5` and pin patched `net-imap` (>= 0.5.15),
+  `concurrent-ruby` (>= 1.3.7), `crass` (>= 1.0.8), `mail` (>= 2.9.1), `json` (>= 2.19.9),
+  `uri` (>= 1.0.4), `rack` (>= 2.2.26), `addressable` (>= 2.9.1) and `websocket-driver` (>= 0.9.1).
+- Not fixable on Rails 7.2: advisories in `activesupport`, `actionpack` and `actionview` are fixed
+  only in Rails 8.0.5.2+/8.1.4.1+, and `rack-protection` 4.2.2 needs rack 3.
+
+### Changed
+- Dummy test app loads only the ActiveRecord, ActionController and ActionView railties, and
+  `spec/rails_helper.rb` now defaults `RAILS_ENV` to `test` (the full suite previously ran in
+  development and failed one spec).
+
 ## [v7.4.0] - 2026-11-03
 
 ### Security
