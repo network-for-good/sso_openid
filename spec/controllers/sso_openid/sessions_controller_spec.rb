@@ -17,11 +17,42 @@ describe SsoOpenid::SessionsController, type: :controller do
       expect(response.body).to include(%(action="#{SsoOpenid::Paths.auth_path}"))
     end
 
-    it "does not auto-submit the form (requires an explicit click)" do
+    it "does not auto-submit the form when no Sec-Fetch-Site header is sent (requires a click)" do
       get :new
 
       expect(response.body).to include(%(type="submit"))
       expect(response.body).not_to match(/\.submit\(\)|requestSubmit/)
+    end
+
+    it "does not auto-submit a cross-site navigation" do
+      request.headers["Sec-Fetch-Site"] = "cross-site"
+      get :new
+
+      expect(response.body).to include("Click the button to continue")
+      expect(response.body).not_to match(/\.submit\(\)|requestSubmit/)
+    end
+
+    %w[same-origin same-site none SAME-SITE].each do |site|
+      it "auto-submits when Sec-Fetch-Site is #{site}" do
+        request.headers["Sec-Fetch-Site"] = site
+        get :new
+
+        expect(response.body).to include(%(document.getElementById("sso-openid-request-form").submit()))
+        expect(response.body).to include(%(type="submit"))
+      end
+    end
+
+    it "does not auto-submit an unknown Sec-Fetch-Site value" do
+      request.headers["Sec-Fetch-Site"] = "bogus"
+      get :new
+
+      expect(response.body).not_to match(/\.submit\(\)|requestSubmit/)
+    end
+
+    it "varies the response on Sec-Fetch-Site" do
+      get :new
+
+      expect(response.headers["Vary"]).to include("Sec-Fetch-Site")
     end
 
     it "carries the query string over to the form action" do

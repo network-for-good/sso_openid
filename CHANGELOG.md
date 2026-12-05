@@ -17,6 +17,10 @@ follows `specs/001-release-security-fix/contracts/release-changelog-entry.md`.
   only in Rails 8.0.5.2+/8.1.4.1+, and `rack-protection` 4.2.2 needs rack 3.
 
 ### Changed
+- NFG-5579: the sign-in landing page (`SessionsController#new`) auto-submits again, but only when
+  `Sec-Fetch-Site` is `same-origin`, `same-site` or `none`. A `cross-site` or missing header still
+  requires the click added in NFG-4930. `same-site` includes sibling subdomains of the registered
+  domain. The response sends `Vary: Sec-Fetch-Site`.
 - Dummy test app loads only the ActiveRecord, ActionController and ActionView railties, and
   `spec/rails_helper.rb` now defaults `RAILS_ENV` to `test` (the full suite previously ran in
   development and failed one spec).
