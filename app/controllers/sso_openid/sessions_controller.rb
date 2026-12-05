@@ -17,10 +17,23 @@ module SsoOpenid
     # to this route. It renders a self-submitting form that POSTs to the same path with a Rails
     # authenticity token, which omniauth-rails_csrf_protection verifies before the redirect to
     # Auth0. The query string (login_hint, activated, pwdReset) is carried over unchanged.
+    #
+    # (NFG-5579) The page only auto-submits when the browser says the navigation did not start on
+    # another site (Sec-Fetch-Site); otherwise it waits for a click (NFG-4930).
     def new
       @sso_openid_request_url = omniauth_request_url
+      @sso_openid_auto_submit = sso_openid_auto_submit?
+      # The body differs by Sec-Fetch-Site, so a shared cache must not reuse it across values.
+      response.headers["Vary"] = [response.headers["Vary"], "Sec-Fetch-Site"].compact.join(", ")
       render :new, layout: false
     end
+
+    # Sec-Fetch-Site values for navigations that did not originate on another site: the user typed
+    # the URL or used a bookmark (none), or a page on this origin / this registered domain linked
+    # here. A missing header (older browsers, non-browser clients) or `cross-site` is treated as
+    # untrusted. The header covers the whole redirect chain, so a cross-site hop anywhere makes it
+    # `cross-site`. Note `same-site` includes sibling subdomains of the registered domain.
+    SSO_OPENID_AUTO_SUBMIT_FETCH_SITES = %w[same-origin same-site none].freeze
 
     def create
       omniauth_data = request.env['omniauth.auth']
@@ -87,6 +100,10 @@ module SsoOpenid
     end
 
     private
+
+    def sso_openid_auto_submit?
+      SSO_OPENID_AUTO_SUBMIT_FETCH_SITES.include?(request.headers["Sec-Fetch-Site"].to_s.downcase)
+    end
 
     def max_auth_age
       SsoOpenid.configuration&.max_auth_age.presence&.to_i

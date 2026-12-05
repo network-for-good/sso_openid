@@ -1,7 +1,8 @@
 <%# (NFG-3714, NFG-4930) Rendered for a GET to the auth path. omniauth 2 only starts the request phase
     on a POST carrying an authenticity token, so this page holds that POST behind an explicit click.
-    It must NOT auto-submit: a cross-site page could otherwise navigate a victim here and trigger the
-    request phase without any user action. Standalone HTML (no host layout, no host assets) so it
+    It must NOT auto-submit for a cross-site navigation: a cross-site page could otherwise send a
+    victim here and trigger the request phase without any user action. (NFG-5579) It does auto-submit
+    when Sec-Fetch-Site is same-origin, same-site or none (see SessionsController#new). Standalone HTML (no host layout, no host assets) so it
     works in every consuming app. %>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,9 +21,19 @@
 <body>
   <div class="sso-openid-continue">
     <%= form_tag @sso_openid_request_url, method: :post, id: "sso-openid-request-form" do %>
-      <p>Click the button to continue to sign in.</p>
+      <% if @sso_openid_auto_submit %>
+        <p>Redirecting you to sign in&hellip;</p>
+        <noscript><p>JavaScript is disabled, so use the button to continue.</p></noscript>
+      <% else %>
+        <p>Click the button to continue to sign in.</p>
+      <% end %>
       <%= submit_tag "Continue to sign in", name: nil, data: { disable_with: false } %>
     <% end %>
   </div>
+  <% if @sso_openid_auto_submit %>
+    <%= javascript_tag nonce: true do %>
+      document.getElementById("sso-openid-request-form").submit();
+    <% end %>
+  <% end %>
 </body>
 </html>

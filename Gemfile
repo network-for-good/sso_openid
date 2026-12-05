@@ -16,9 +16,16 @@ gemspec
 # Pin transitive dependencies to patched versions to resolve SCA findings
 # (NFG-4216). These are indirect dependencies of the gemspec dependencies
 # that ship versions vulnerable to the CVEs listed below.
-gem 'rack', '= 2.2.24'            # CVE-2025-46727, CVE-2025-59830, CVE-2026-34830
+gem 'rack', '>= 2.2.26', '< 3'    # CVE-2025-46727, CVE-2025-59830, CVE-2026-34830 and later advisories
 gem 'thor', '= 1.4.0'             # CVE-2025-54314
-gem 'addressable', '= 2.9.0'      # CVE-2026-35611
+gem 'addressable', '>= 2.9.1'     # CVE-2026-35611 and later advisories
 gem 'faraday', '= 2.14.3'         # CVE-2026-54297
-gem 'websocket-driver', '= 0.8.2' # CVE-2026-61666
+gem 'websocket-driver', '>= 0.9.1' # CVE-2026-61666 and later advisories
 
+# Additional transitive pins (NFG-5578) for patched versions
+gem 'concurrent-ruby', '>= 1.3.7'
+gem 'crass', '>= 1.0.8'
+gem 'net-imap', '>= 0.5.15'
+gem 'mail', '>= 2.9.1'
+gem 'json', '>= 2.19.9'
+gem 'uri', '>= 1.0.4'
