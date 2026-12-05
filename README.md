@@ -33,8 +33,9 @@ by default. See https://auth0.com/docs/authenticate/login/max-age-reauthenticati
 ## How a login starts (omniauth 2, CSRF protection)
 omniauth 2 only runs its request phase on a POST that carries a CSRF token (the fix for
 CVE-2015-9284). Host apps can keep linking to the auth path with a plain GET: the engine answers a
-`GET /admin/auth/sso-openid` with a small standalone page that immediately POSTs itself to the same
-path with a Rails authenticity token, and omniauth then redirects to Auth0. Query params such as
+`GET /admin/auth/sso-openid` with a small standalone page with a "Continue to sign in" button. Clicking it POSTs to the same
+path with a Rails authenticity token, and omniauth then redirects to Auth0. The page deliberately
+does not auto-submit, so a cross-site page cannot start a login without a user click. Query params such as
 `login_hint`, `activated` and `pwdReset` survive the hop.
 
 Requirements on the host app:
